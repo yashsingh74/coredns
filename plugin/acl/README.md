@@ -16,6 +16,9 @@ This source IP will be different than the IP of the client originating the reque
 
 This plugin can be used multiple times per Server Block.
 
+The plugin is evaluated before *local*, *any*, *chaos* and the other plugins that answer queries themselves, so
+a client that is blocked does not get a reply from them either.
+
 ## Syntax
 
 ```
