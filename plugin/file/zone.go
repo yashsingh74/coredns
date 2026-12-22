@@ -34,6 +34,8 @@ type Zone struct {
 
 	StartupOnce  sync.Once
 	TransferFrom []string
+	// MaxTransferRecords is the most records accepted in an incoming transfer. Zero means no limit.
+	MaxTransferRecords int
 
 	ReloadInterval time.Duration
 	ReloadByMtime  bool
@@ -65,6 +67,7 @@ func NewZone(name, file string) *Zone {
 func (z *Zone) Copy() *Zone {
 	z1 := NewZone(z.origin, z.file)
 	z1.TransferFrom = z.TransferFrom
+	z1.MaxTransferRecords = z.MaxTransferRecords
 
 	z.RLock()
 	z1.Expired = z.Expired
@@ -78,6 +81,7 @@ func (z *Zone) Copy() *Zone {
 func (z *Zone) CopyWithoutApex() *Zone {
 	z1 := NewZone(z.origin, z.file)
 	z1.TransferFrom = z.TransferFrom
+	z1.MaxTransferRecords = z.MaxTransferRecords
 
 	z.RLock()
 	z1.Expired = z.Expired

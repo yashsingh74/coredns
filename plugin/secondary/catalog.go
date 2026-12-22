@@ -157,6 +157,7 @@ func (s *Secondary) replaceDynamicZoneLocked(member catalog.Member, origin strin
 	z := file.NewZone(member.Zone, "stdin")
 	if catalogZone != nil {
 		z.TransferFrom = append([]string(nil), catalogZone.TransferFrom...)
+		z.MaxTransferRecords = catalogZone.MaxTransferRecords
 	}
 	if preserveFrom != nil {
 		preserveDynamicZoneState(z, preserveFrom)

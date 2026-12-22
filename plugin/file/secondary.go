@@ -1,6 +1,7 @@
 package file
 
 import (
+	"errors"
 	"math/rand"
 	"time"
 
@@ -8,6 +9,8 @@ import (
 
 	"github.com/miekg/dns"
 )
+
+var errMaxTransferRecords = errors.New("transfer exceeds the maximum number of records")
 
 // TransferInFunc transfers zone data into z.
 type TransferInFunc func(z *Zone, t *transfer.Transfer) error
@@ -44,6 +47,7 @@ Transfer:
 		}
 		candidate := z.CopyWithoutApex()
 		var records []dns.RR
+		count := 0
 		for env := range c {
 			if env.Error != nil {
 				log.Errorf("Failed to transfer `%s' from %q: %v", z.origin, tr, env.Error)
@@ -51,6 +55,12 @@ Transfer:
 				continue Transfer
 			}
 			for _, rr := range env.RR {
+				count++
+				if z.MaxTransferRecords > 0 && count > z.MaxTransferRecords {
+					log.Errorf("Failed to transfer `%s' from %q: more than %d records", z.origin, tr, z.MaxTransferRecords)
+					Err = errMaxTransferRecords
+					continue Transfer
+				}
 				if err := candidate.Insert(rr); err != nil {
 					log.Errorf("Failed to parse transfer `%s' from: %q: %v", z.origin, tr, err)
 					Err = err

@@ -2,6 +2,7 @@ package secondary
 
 import (
 	"fmt"
+	"strconv"
 	"sync"
 	"time"
 
@@ -155,6 +156,18 @@ func secondaryParse(c *caddy.Controller) (file.Zones, fall.F, map[string]plugin.
 						return file.Zones{}, fall, nil, err
 					}
 					hasTransfer = true
+				case "max_records":
+					args := c.RemainingArgs()
+					if len(args) != 1 {
+						return file.Zones{}, fall, nil, c.ArgErr()
+					}
+					n, err := strconv.Atoi(args[0])
+					if err != nil || n < 0 {
+						return file.Zones{}, fall, nil, c.Errf("invalid max_records '%s'", args[0])
+					}
+					for _, origin := range origins {
+						z[origin].MaxTransferRecords = n
+					}
 				case "catalog":
 					memberZones, err := catalogMemberZonesFromArgs(c.RemainingArgs())
 					if err != nil {

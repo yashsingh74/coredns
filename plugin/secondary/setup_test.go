@@ -179,3 +179,29 @@ func TestSecondaryParse(t *testing.T) {
 		}
 	}
 }
+
+func TestSecondaryParseMaxRecords(t *testing.T) {
+	c := caddy.NewTestController("dns", `secondary example.org {
+		transfer from 127.0.0.1
+		max_records 5000
+	}`)
+	zones, _, _, err := secondaryParse(c)
+	if err != nil {
+		t.Fatalf("Expected no error, got %v", err)
+	}
+	if n := zones.Z["example.org."].MaxTransferRecords; n != 5000 {
+		t.Fatalf("Expected max records 5000, got %d", n)
+	}
+
+	for _, in := range []string{
+		"max_records",
+		"max_records abc",
+		"max_records -1",
+		"max_records 1 2",
+	} {
+		c := caddy.NewTestController("dns", "secondary example.org {\n transfer from 127.0.0.1\n "+in+"\n}")
+		if _, _, _, err := secondaryParse(c); err == nil {
+			t.Errorf("Expected an error for %q", in)
+		}
+	}
+}

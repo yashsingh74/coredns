@@ -27,6 +27,7 @@ A working syntax would be:
 ~~~
 secondary [zones...] {
     transfer from ADDRESS [ADDRESS...]
+    max_records COUNT
     catalog [MEMBER-ZONES...]
     fallthrough [ZONES...]
 }
@@ -35,6 +36,9 @@ secondary [zones...] {
 *  `transfer from` specifies from which **ADDRESS** to fetch the zone. It can be specified multiple
    times; if one does not work, another will be tried. Transferring this zone outwards again can be
    done by enabling the *transfer* plugin.
+
+*  `max_records` limits the number of records accepted in one incoming transfer. A transfer with more
+   records is rejected and the zone keeps its current data. The default is no limit.
 
 *  `catalog` treats the transferred zone as an RFC 9432 catalog zone. After each successful catalog
    transfer, CoreDNS adds and removes the catalog member zones and transfers those member zones from
